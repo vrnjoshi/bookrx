@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { FileUp, Loader2 } from 'lucide-react'
+import { FileText, FileUp, Loader2 } from 'lucide-react'
 import { pollParseJob, uploadDocumentForParse, type LanguageCode } from '../api'
 
 interface PageUploaderProps {
@@ -8,6 +8,7 @@ interface PageUploaderProps {
   bookTitle: string
   onExcerptChange: (text: string) => void
   onBookTitleChange: (title: string) => void
+  onLoadSample?: () => void
   onGenerateQuiz: () => void
   quizLoading: boolean
 }
@@ -18,16 +19,20 @@ export function PageUploader({
   bookTitle,
   onExcerptChange,
   onBookTitleChange,
+  onLoadSample,
   onGenerateQuiz,
   quizLoading,
 }: PageUploaderProps) {
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [contentType, setContentType] = useState<'printed' | 'handwritten' | 'mixed'>('mixed')
   const [parsingStatus, setParsingStatus] = useState<string | null>(null)
+  const [uploadedName, setUploadedName] = useState<string | null>(null)
+  const [dragging, setDragging] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const handleFile = async (file: File) => {
     setError(null)
+    setUploadedName(file.name)
     setParsingStatus('Uploading to Sarvam Document Parse…')
     try {
       const { job_id } = await uploadDocumentForParse(file, language, contentType)
@@ -36,7 +41,7 @@ export function PageUploader({
       for (let attempt = 0; attempt < 30; attempt++) {
         await new Promise((r) => setTimeout(r, 2000))
         const status = await pollParseJob(job_id)
-        setParsingStatus(`Sarvam Parse status: ${status.status}…`)
+        setParsingStatus(`Extracting text (${status.status})…`)
 
         if (status.status === 'completed' || status.status === 'partially_completed') {
           if (status.extracted_text) {
@@ -64,19 +69,27 @@ export function PageUploader({
 
   return (
     <div className="rounded-2xl border border-[#E6DFD1] bg-white p-6 shadow-xs">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[#C85A32]">
-            Step 2 · Document Parse (Sarvam Vision)
+            Step 2 · Scan a page or paste text
           </p>
-          <h2 className="font-editorial text-xl text-[#1F1D1A]">
-            Upload a book page or paste an excerpt
-          </h2>
+          <h2 className="font-editorial text-xl text-[#1F1D1A]">Add a book excerpt</h2>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {onLoadSample && (
+            <button
+              type="button"
+              onClick={onLoadSample}
+              className="rounded-lg border border-[#E6DFD1] bg-[#FBF9F4] px-2.5 py-1.5 text-xs font-medium text-[#665F55] transition hover:border-[#C85A32] hover:text-[#1F1D1A]"
+            >
+              Use sample excerpt
+            </button>
+          )}
           <select
             aria-label="Page content type"
+            title="Tell Sarvam Vision whether your page has printed text, handwriting, or both"
             value={contentType}
             onChange={(e) => setContentType(e.target.value as 'printed' | 'handwritten' | 'mixed')}
             className="rounded-lg border border-[#E6DFD1] bg-[#FBF9F4] px-2.5 py-1.5 text-xs text-[#1F1D1A]"
@@ -85,40 +98,70 @@ export function PageUploader({
             <option value="printed">Printed Only</option>
             <option value="handwritten">Handwritten</option>
           </select>
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".pdf,image/png,image/jpeg,image/webp"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              if (f) void handleFile(f)
-              e.target.value = ''
-            }}
-          />
-          <button
-            data-tour="upload-btn"
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            disabled={Boolean(parsingStatus)}
-            title="Upload a PDF or photo of a physical book page (even with margin notes)"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6DFD1] bg-[#FBF9F4] px-3 py-1.5 text-xs font-medium text-[#1F1D1A] transition hover:bg-[#EFE9DC] disabled:opacity-50"
-          >
-            {parsingStatus ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C85A32]" />
-            ) : (
-              <FileUp className="h-3.5 w-3.5 text-[#C85A32]" />
-            )}
-            Upload PDF / Photo
-          </button>
         </div>
       </div>
 
-      {parsingStatus && (
-        <p className="mb-3 rounded-lg bg-[#FBF9F4] px-3 py-2 text-xs text-[#665F55]">
-          {parsingStatus}
-        </p>
-      )}
+      {/* Drag-and-drop upload zone */}
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".pdf,image/png,image/jpeg,image/webp"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          if (f) void handleFile(f)
+          e.target.value = ''
+        }}
+      />
+      <button
+        data-tour="upload-btn"
+        type="button"
+        disabled={Boolean(parsingStatus)}
+        onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault()
+          setDragging(false)
+          const f = e.dataTransfer.files?.[0]
+          if (f) void handleFile(f)
+        }}
+        title="Upload a PDF or photo of a physical book page (even with margin notes)"
+        className={`mb-4 flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-5 text-center transition ${
+          dragging
+            ? 'border-[#C85A32] bg-[#C85A32]/5'
+            : 'border-[#E6DFD1] bg-[#FBF9F4] hover:border-[#C85A32]/60'
+        } disabled:opacity-60`}
+      >
+        {parsingStatus ? (
+          <>
+            <Loader2 className="h-5 w-5 animate-spin text-[#C85A32]" />
+            <span className="mt-1.5 text-xs font-medium text-[#1F1D1A]">{parsingStatus}</span>
+          </>
+        ) : uploadedName ? (
+          <>
+            <FileText className="h-5 w-5 text-[#3D6B59]" />
+            <span className="mt-1.5 text-xs font-medium text-[#1F1D1A]">{uploadedName}</span>
+            <span className="mt-0.5 text-[11px] text-[#665F55]">
+              Click or drop another PDF / photo to replace
+            </span>
+          </>
+        ) : (
+          <>
+            <FileUp className="h-5 w-5 text-[#C85A32]" />
+            <span className="mt-1.5 text-xs font-medium text-[#1F1D1A]">
+              Drop a PDF or book page photo here, or click to browse
+            </span>
+            <span className="mt-0.5 text-[11px] text-[#665F55]">
+              Supports printed pages &amp; handwritten margin notes · Max 10 MB
+            </span>
+          </>
+        )}
+      </button>
+
       {error && (
         <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
       )}
@@ -126,18 +169,21 @@ export function PageUploader({
       <input
         value={bookTitle}
         onChange={(e) => onBookTitleChange(e.target.value)}
-        placeholder="Book or chapter title"
+        placeholder="Book or chapter title (optional)"
         className="mb-2.5 w-full rounded-lg border border-[#E6DFD1] bg-[#FBF9F4] px-3 py-1.5 text-xs focus:border-[#C85A32] focus:outline-none"
       />
       <textarea
-        rows={5}
+        rows={4}
         value={excerpt}
         onChange={(e) => onExcerptChange(e.target.value)}
-        placeholder="Paste a passage or upload a PDF/page photo above (supports printed + handwritten margin notes)…"
+        placeholder="…or paste a short passage right here."
         className="w-full rounded-lg border border-[#E6DFD1] bg-[#FBF9F4] p-3 text-sm leading-relaxed focus:border-[#C85A32] focus:outline-none"
       />
 
-      <div className="mt-4 flex justify-end">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[11px] text-[#665F55]">
+          Creates 3 takeaways, audio recap &amp; a 2-question quiz
+        </span>
         <button
           data-tour="extract-btn"
           type="button"
@@ -147,7 +193,7 @@ export function PageUploader({
           className="inline-flex items-center gap-2 rounded-xl bg-[#3D6B59] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#2F5445] disabled:opacity-50"
         >
           {quizLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-          {quizLoading ? 'Building recall quiz…' : 'Extract Takeaways & Quiz'}
+          {quizLoading ? 'Building recall quiz…' : 'Create Takeaways & Quiz'}
         </button>
       </div>
     </div>

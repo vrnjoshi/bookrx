@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, BookMarked, HelpCircle, Sparkles } from 'lucide-react'
+import { AlertCircle, BookMarked, CheckCircle2, HelpCircle, Sparkles } from 'lucide-react'
 import {
   createPrescription,
   generateQuiz,
@@ -197,7 +197,7 @@ export default function App() {
         >
           <div className="flex items-center gap-2 text-xs font-medium text-[#1F1D1A]">
             <Sparkles className="h-4 w-4 text-[#C85A32]" />
-            <span>1-Click Judge Demo Presets:</span>
+            <span>Quick demo (no typing needed):</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {DEMO_PRESETS.map((preset) => (
@@ -215,12 +215,45 @@ export default function App() {
           </div>
         </section>
 
-        <PrescriptionForm
-          value={profile}
-          onChange={setProfile}
-          onSubmit={() => void handlePrescribe()}
-          loading={rxLoading}
-        />
+        {/* Visual 3-step progress bar */}
+        <nav aria-label="Progress" className="grid grid-cols-3 gap-2">
+          {[
+            { id: 'step-1', num: 1, label: 'Your Plan', done: Boolean(prescription) },
+            { id: 'step-2', num: 2, label: 'Add Excerpt', done: excerpt.trim().length >= 30 },
+            { id: 'step-3', num: 3, label: 'Listen & Quiz', done: Boolean(quiz) },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() =>
+                document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+              className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                item.done
+                  ? 'border-[#3D6B59]/40 bg-[#3D6B59]/10 text-[#3D6B59]'
+                  : 'border-[#E6DFD1] bg-white text-[#665F55] hover:border-[#C85A32]/50 hover:text-[#1F1D1A]'
+              }`}
+            >
+              {item.done ? (
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EFE9DC] text-[10px] font-semibold text-[#1F1D1A]">
+                  {item.num}
+                </span>
+              )}
+              <span className="truncate">{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div id="step-1" className="scroll-mt-4">
+          <PrescriptionForm
+            value={profile}
+            onChange={setProfile}
+            onSubmit={() => void handlePrescribe()}
+            loading={rxLoading}
+          />
+        </div>
 
         {rxError && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
@@ -235,15 +268,24 @@ export default function App() {
           />
         )}
 
-        <PageUploader
-          language={profile.language}
-          excerpt={excerpt}
-          bookTitle={bookTitle}
-          onExcerptChange={setExcerpt}
-          onBookTitleChange={setBookTitle}
-          onGenerateQuiz={() => void handleGenerateQuiz()}
-          quizLoading={quizLoading}
-        />
+        <div id="step-2" className="scroll-mt-4">
+          <PageUploader
+            language={profile.language}
+            excerpt={excerpt}
+            bookTitle={bookTitle}
+            onExcerptChange={setExcerpt}
+            onBookTitleChange={setBookTitle}
+            onLoadSample={() => {
+              const p = DEMO_PRESETS[0]
+              setBookTitle(p.sampleTitle)
+              setExcerpt(p.sampleExcerpt)
+              setQuiz(null)
+              setQuizError(null)
+            }}
+            onGenerateQuiz={() => void handleGenerateQuiz()}
+            quizLoading={quizLoading}
+          />
+        </div>
 
         {quizError && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
@@ -251,7 +293,9 @@ export default function App() {
           </div>
         )}
 
-        {quiz && <RecallQuiz quiz={quiz} language={profile.language} />}
+        <div id="step-3" className="scroll-mt-4">
+          {quiz && <RecallQuiz quiz={quiz} language={profile.language} />}
+        </div>
       </main>
     </div>
   )
