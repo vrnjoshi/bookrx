@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #F8F5EE;
+  --color-card: #FFFFFF;
+  --color-ink: #1F1D1A;
+  --color-muted: #665F55;
+  --color-accent: #C85A32;
+  --color-accent-dark: #A64422;
+  --color-border-warm: #E6DFD1;
+  --color-sage: #3D6B59;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.font-editorial {
+  font-family: Georgia, "Times New Roman", serif;
+}
