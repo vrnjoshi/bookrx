@@ -181,8 +181,12 @@ export function PageUploader({
       />
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] text-[#665F55]">
-          Creates 3 takeaways, audio recap &amp; a 2-question quiz
+        <span className="text-xs text-[#5C564D]">
+          {excerpt.length > 16000
+            ? `${excerpt.length.toLocaleString()} chars · uses first 16,000 for quiz`
+            : excerpt.length > 0
+              ? `${excerpt.length.toLocaleString()} chars · creates 3 takeaways & quiz`
+              : 'Creates 3 takeaways, audio recap & a 2-question quiz'}
         </span>
         <button
           data-tour="extract-btn"
@@ -190,7 +194,7 @@ export function PageUploader({
           onClick={onGenerateQuiz}
           disabled={quizLoading || excerpt.trim().length < 30}
           title="Creates 3 key takeaways, a spoken audio recap, and a 2-question recall quiz"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#3D6B59] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#2F5445] disabled:opacity-50"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#2B5B4A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#214739] disabled:opacity-50"
         >
           {quizLoading && <Loader2 className="h-4 w-4 animate-spin" />}
           {quizLoading ? 'Building recall quiz…' : 'Create Takeaways & Quiz'}

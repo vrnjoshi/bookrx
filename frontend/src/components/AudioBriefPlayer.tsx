@@ -78,10 +78,10 @@ export function AudioBriefPlayer({
         </div>
       </div>
 
-      <p className="mt-2.5 text-xs leading-relaxed text-[#665F55]">{script}</p>
+      <p className="mt-2.5 text-sm leading-relaxed text-[#5C564D]">{script}</p>
 
       {error && (
-        <p className="mt-2 rounded-lg bg-red-50 px-3 py-1.5 text-xs text-red-700">{error}</p>
+        <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
       )}
 
       {audioUrl && (
@@ -92,7 +92,7 @@ export function AudioBriefPlayer({
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onEnded={() => setPlaying(false)}
-          className="mt-3 h-9 w-full"
+          className="mt-3 h-10 w-full"
         />
       )}
     </div>

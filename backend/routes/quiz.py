@@ -39,10 +39,13 @@ GRADE_SYSTEM_PROMPT = (
 @router.post("/generate", response_model=QuizGenerateResponse)
 async def generate_quiz(body: QuizGenerateRequest) -> QuizGenerateResponse:
     lang_name = SUPPORTED_LANGUAGES[body.language]
+    excerpt = body.source_text.strip()
+    if len(excerpt) > 16000:
+        excerpt = excerpt[:16000] + "\n\n[Excerpt trimmed to first 16,000 characters for recall quiz.]"
     user_prompt = (
         f"Book / source: {body.book_title}\n"
         f"Output language: {lang_name} ({body.language}). Write all fields in {lang_name}.\n\n"
-        f"Excerpt:\n{body.source_text}"
+        f"Excerpt:\n{excerpt}"
     )
     try:
         data = await chat_json(

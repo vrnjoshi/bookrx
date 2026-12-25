@@ -43,28 +43,28 @@ export function PrescriptionCard({ data }: PrescriptionCardProps) {
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#E6DFD1] bg-white p-6 shadow-xs">
+    <div className="animate-reveal space-y-5 rounded-2xl border border-[#E4DDD0] bg-white p-6 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#3D6B59]">
-            Your Rx · Powered by Sarvam 105B
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#2B5B4A]">
+            Your Rx · Sarvam 105B
           </p>
-          <p className="mt-1 text-sm leading-relaxed text-[#1F1D1A]">
+          <p className="mt-1.5 text-[15px] leading-relaxed text-[#181715]">
             {translatedSummary ?? data.diagnosis_summary}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-lg border border-[#E6DFD1] bg-[#FBF9F4] px-2.5 py-1.5">
+        <div className="flex items-center gap-2 rounded-xl border border-[#E4DDD0] bg-[#FAF8F4] px-3 py-2">
           {translating ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C85A32]" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#C24E27]" />
           ) : (
-            <Languages className="h-3.5 w-3.5 text-[#665F55]" />
+            <Languages className="h-4 w-4 text-[#5C564D]" />
           )}
           <select
             aria-label="Translate brief with Mayura"
             value={targetLang}
             onChange={(e) => handleTranslate(e.target.value as LanguageCode)}
-            className="bg-transparent text-xs font-medium text-[#1F1D1A] focus:outline-none"
+            className="bg-transparent text-sm font-medium text-[#181715] focus:outline-none"
           >
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
@@ -76,27 +76,27 @@ export function PrescriptionCard({ data }: PrescriptionCardProps) {
       </div>
 
       {translateError && (
-        <p className="rounded-lg bg-red-50 px-3 py-1.5 text-xs text-red-700">{translateError}</p>
+        <p className="rounded-lg bg-red-50 px-3.5 py-2 text-sm text-red-700">{translateError}</p>
       )}
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         {data.books.map((book) => (
-          <div key={book.title} className="rounded-xl border border-[#E6DFD1] bg-[#FBF9F4] p-4">
-            <div className="flex items-start gap-2">
-              <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#C85A32]" />
+          <div key={book.title} className="rounded-xl border border-[#E4DDD0] bg-[#FAF8F4] p-4">
+            <div className="flex items-start gap-2.5">
+              <BookOpen className="mt-1 h-4 w-4 shrink-0 text-[#C24E27]" />
               <div>
-                <h3 className="font-editorial text-base font-semibold text-[#1F1D1A]">
+                <h3 className="font-editorial text-lg font-semibold leading-snug text-[#181715]">
                   {book.title}
                 </h3>
-                <p className="text-xs text-[#665F55]">by {book.author}</p>
+                <p className="text-sm text-[#5C564D]">by {book.author}</p>
               </div>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-[#3A352F]">{book.why_it_fits}</p>
-            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-              <span className="rounded-md bg-white px-2 py-1 font-medium text-[#1F1D1A] border border-[#E6DFD1]">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#3A352F]">{book.why_it_fits}</p>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+              <span className="rounded-lg border border-[#E4DDD0] bg-white px-2.5 py-1 font-medium text-[#181715]">
                 Dosage: {book.dosage}
               </span>
-              <span className="rounded-md bg-white px-2 py-1 text-[#665F55] border border-[#E6DFD1]">
+              <span className="rounded-lg border border-[#E4DDD0] bg-white px-2.5 py-1 text-[#5C564D]">
                 Cue: {book.habit_trigger}
               </span>
             </div>
@@ -104,30 +104,30 @@ export function PrescriptionCard({ data }: PrescriptionCardProps) {
         ))}
       </div>
 
-      <div className="rounded-xl border border-[#3D6B59]/25 bg-[#3D6B59]/5 p-4">
+      <div className="rounded-xl border border-[#2B5B4A]/25 bg-[#2B5B4A]/5 p-5">
         <div className="flex items-center gap-2">
-          <Compass className="h-4 w-4 text-[#3D6B59]" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#3D6B59]">
+          <Compass className="h-4 w-4 text-[#2B5B4A]" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#2B5B4A]">
             Best Platform Match
           </span>
         </div>
-        <div className="mt-1 flex flex-wrap items-baseline gap-2">
-          <h3 className="font-editorial text-lg text-[#1F1D1A]">
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
+          <h3 className="font-editorial text-xl font-semibold text-[#181715]">
             {data.best_platform.platform_name}
           </h3>
-          <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[#3D6B59]">
+          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[#2B5B4A]">
             {data.best_platform.format}
           </span>
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#1F1D1A]">
+        <p className="mt-2 text-sm leading-relaxed text-[#181715]">
           {data.best_platform.rationale}
         </p>
-        <div className="mt-2 grid gap-1 text-xs text-[#665F55] sm:grid-cols-2">
+        <div className="mt-3 grid gap-2 text-sm text-[#5C564D] sm:grid-cols-2">
           <p>
-            <strong className="text-[#1F1D1A]">Trade-off:</strong> {data.best_platform.trade_off}
+            <strong className="text-[#181715]">Trade-off:</strong> {data.best_platform.trade_off}
           </p>
           <p>
-            <strong className="text-[#1F1D1A]">Retention cue:</strong>{' '}
+            <strong className="text-[#181715]">Retention cue:</strong>{' '}
             {data.best_platform.retention_cue}
           </p>
         </div>

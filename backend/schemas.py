@@ -133,7 +133,7 @@ class ParseJobStatus(BaseModel):
 # ─── Quiz / Retention ────────────────────────────────────────────────────────
 
 class QuizGenerateRequest(BaseModel):
-    source_text: str = Field(..., min_length=30, max_length=12000)
+    source_text: str = Field(..., min_length=30, max_length=200000)
     book_title: str = Field(default="Uploaded Excerpt", max_length=150)
     language: LanguageCode = "en-IN"
 

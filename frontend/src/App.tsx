@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, BookMarked, CheckCircle2, HelpCircle, Sparkles } from 'lucide-react'
+import { AlertCircle, BookMarked, BookOpen, CheckCircle2, HelpCircle, Sparkles } from 'lucide-react'
 import {
   createPrescription,
   generateQuiz,
@@ -31,31 +31,31 @@ const TOUR_STEPS: TourStep[] = [
     target: 'presets',
     badge: 'Step 1 of 5',
     title: 'Start with a 1-Click Preset',
-    body: 'New here? Click Metro Commuter or Night Doomscroller to auto-fill a realistic reader profile and sample book excerpt.',
+    body: 'New here? Tap Metro Commuter or Night Doomscroller to auto-fill a reader profile and sample book excerpt.',
   },
   {
     target: 'language',
     badge: 'Step 2 of 5',
     title: 'Pick your language',
-    body: 'Choose English (India) or any of 10 Indic languages like Hindi, Marathi, or Tamil. Your prescription and audio recap will follow this language.',
+    body: 'Choose English (India) or any of 10 Indic languages. Your prescription and audio recap follow this language.',
   },
   {
     target: 'prescribe-btn',
     badge: 'Step 3 of 5',
-    title: 'Generate your Reading Prescription',
-    body: 'Sarvam 105B recommends 2 books tailored to your schedule, picks the single best platform (Libby, Audible, Kindle…), and creates a spoken brief.',
+    title: 'Build your Reading Plan',
+    body: 'Sarvam 105B recommends 2 books, picks the single best platform (Libby, Audible, Kindle…), and creates a spoken brief.',
   },
   {
     target: 'upload-btn',
     badge: 'Step 4 of 5',
-    title: 'Upload a book page or PDF',
-    body: 'Snap a photo of a physical page—even with underlines or margin notes—and Sarvam Vision extracts the clean text automatically.',
+    title: 'Drop a PDF or book photo',
+    body: 'Upload a PDF or photo of a physical page—even with margin notes—and Sarvam Vision extracts the text automatically.',
   },
   {
     target: 'extract-btn',
     badge: 'Step 5 of 5',
     title: 'Turn reading into memory',
-    body: "Click here to get 3 crisp key takeaways, an audio recap powered by Sarvam's latest TTS model, and a 2-minute recall quiz graded in plain English.",
+    body: "Creates 3 crisp takeaways, an audio recap powered by Sarvam's latest TTS model, and a 2-minute recall quiz.",
   },
 ]
 
@@ -130,58 +130,58 @@ export default function App() {
     }
   }
 
+  const hasResults = Boolean(prescription || quiz || rxError || quizError)
+
   return (
-    <div className="min-h-screen bg-[#F8F5EE]">
+    <div className="min-h-screen bg-[#F5F3EE] text-[#181715]">
       <ProductTour open={tourOpen} steps={TOUR_STEPS} onClose={closeTour} />
 
-      <header className="border-b border-[#E6DFD1] bg-[#FBF9F4]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C85A32] text-white">
+      <header className="sticky top-0 z-30 border-b border-[#E4DDD0] bg-[#FAF8F4]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C24E27] text-white shadow-xs">
               <BookMarked className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="font-editorial text-xl font-semibold leading-none text-[#1F1D1A]">
+              <h1 className="font-editorial text-xl font-semibold leading-tight text-[#181715] sm:text-2xl">
                 BookRx
               </h1>
-              <p className="mt-0.5 text-[11px] text-[#665F55]">
-                Read more books &amp; remember what sticks · Sarvam AI
+              <p className="text-xs text-[#5C564D] sm:text-[13px]">
+                Read more &amp; remember what sticks
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            {health && (
+              <div
+                title="Connected Sarvam AI models used by this app"
+                className="hidden items-center gap-2 rounded-full border border-[#E4DDD0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#5C564D] md:flex"
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    health.api_key_configured ? 'bg-[#2B5B4A]' : 'bg-amber-500'
+                  }`}
+                />
+                <span>{health.models.chat} · Sarvam&apos;s latest TTS model</span>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => setTourOpen(true)}
               title="Replay the interactive step-by-step product tour"
-              className="inline-flex items-center gap-1 rounded-full border border-[#E6DFD1] bg-white px-3 py-1 text-[11px] font-medium text-[#1F1D1A] transition hover:border-[#C85A32]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E4DDD0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#181715] transition hover:border-[#C24E27] sm:text-[13px]"
             >
-              <HelpCircle className="h-3.5 w-3.5 text-[#C85A32]" />
+              <HelpCircle className="h-4 w-4 text-[#C24E27]" />
               <span>Start tour</span>
             </button>
-            {health && (
-              <div
-                title="Connected Sarvam AI models used by this app"
-                className="hidden items-center gap-1.5 rounded-full border border-[#E6DFD1] bg-white px-3 py-1 text-[11px] text-[#665F55] sm:flex"
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    health.api_key_configured ? 'bg-[#3D6B59]' : 'bg-amber-500'
-                  }`}
-                />
-                <span>
-                  {health.models.chat} · Sarvam&apos;s latest TTS model
-                </span>
-              </div>
-            )}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-6 px-5 py-8">
+      <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
         {health && !health.api_key_configured && (
-          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>
               Add your <code>SARVAM_API_KEY</code> to <code>.env</code> and restart the FastAPI
@@ -190,111 +190,138 @@ export default function App() {
           </div>
         )}
 
-        <section
-          data-tour="presets"
-          title="Load a sample reader profile and excerpt so you can try the entire app in one click"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6DFD1] bg-[#EFE9DC]/60 px-5 py-3.5"
-        >
-          <div className="flex items-center gap-2 text-xs font-medium text-[#1F1D1A]">
-            <Sparkles className="h-4 w-4 text-[#C85A32]" />
-            <span>Quick demo (no typing needed):</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
+        {/* Top quick-demo bar + crisp mobile-safe 3-step indicator */}
+        <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <section
+            data-tour="presets"
+            className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E4DDD0] bg-white px-4 py-3 shadow-xs"
+          >
+            <div className="mr-1 flex items-center gap-1.5 text-sm font-semibold text-[#181715]">
+              <Sparkles className="h-4 w-4 text-[#C24E27]" />
+              <span>Try demo:</span>
+            </div>
             {DEMO_PRESETS.map((preset) => (
               <button
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset)}
-                title={`Pre-fills Step 1 and Step 2 with the "${preset.label}" sample profile`}
-                className="rounded-lg border border-[#E6DFD1] bg-white px-3 py-1.5 text-xs font-medium text-[#1F1D1A] transition hover:border-[#C85A32]"
+                className="min-h-[36px] rounded-lg border border-[#E4DDD0] bg-[#FAF8F4] px-3 py-1.5 text-xs font-semibold text-[#181715] transition hover:border-[#C24E27] hover:bg-[#C24E27]/5 sm:text-sm"
               >
-                {preset.label}{' '}
-                <span className="font-normal text-[#665F55]">· {preset.subtitle}</span>
+                {preset.label}
               </button>
             ))}
-          </div>
-        </section>
+          </section>
 
-        {/* Visual 3-step progress bar */}
-        <nav aria-label="Progress" className="grid grid-cols-3 gap-2">
-          {[
-            { id: 'step-1', num: 1, label: 'Your Plan', done: Boolean(prescription) },
-            { id: 'step-2', num: 2, label: 'Add Excerpt', done: excerpt.trim().length >= 30 },
-            { id: 'step-3', num: 3, label: 'Listen & Quiz', done: Boolean(quiz) },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() =>
-                document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }
-              className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
-                item.done
-                  ? 'border-[#3D6B59]/40 bg-[#3D6B59]/10 text-[#3D6B59]'
-                  : 'border-[#E6DFD1] bg-white text-[#665F55] hover:border-[#C85A32]/50 hover:text-[#1F1D1A]'
-              }`}
-            >
-              {item.done ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-              ) : (
-                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EFE9DC] text-[10px] font-semibold text-[#1F1D1A]">
-                  {item.num}
-                </span>
-              )}
-              <span className="truncate">{item.label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div id="step-1" className="scroll-mt-4">
-          <PrescriptionForm
-            value={profile}
-            onChange={setProfile}
-            onSubmit={() => void handlePrescribe()}
-            loading={rxLoading}
-          />
+          <nav aria-label="Progress" className="grid grid-cols-3 gap-2">
+            {[
+              { id: 'step-1', num: 1, label: 'Plan', done: Boolean(prescription) },
+              { id: 'step-2', num: 2, label: 'Excerpt', done: excerpt.trim().length >= 30 },
+              { id: 'step-3', num: 3, label: 'Quiz', done: Boolean(quiz) },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById(item.id)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+                className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition sm:px-4 sm:text-sm ${
+                  item.done
+                    ? 'border-[#2B5B4A]/40 bg-[#2B5B4A]/10 text-[#2B5B4A]'
+                    : 'border-[#E4DDD0] bg-white text-[#5C564D] hover:border-[#C24E27]/50 hover:text-[#181715]'
+                }`}
+              >
+                {item.done ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                ) : (
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE9DC] text-xs font-bold text-[#181715]">
+                    {item.num}
+                  </span>
+                )}
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </nav>
         </div>
 
-        {rxError && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
-            {rxError}
+        {/* Full-width 2-column desktop workspace, clean single-column on mobile */}
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+          {/* Left column: Inputs (Steps 1 & 2) */}
+          <div className="space-y-6 lg:col-span-5">
+            <div id="step-1" className="scroll-mt-24">
+              <PrescriptionForm
+                value={profile}
+                onChange={setProfile}
+                onSubmit={() => void handlePrescribe()}
+                loading={rxLoading}
+              />
+            </div>
+
+            <div id="step-2" className="scroll-mt-24">
+              <PageUploader
+                language={profile.language}
+                excerpt={excerpt}
+                bookTitle={bookTitle}
+                onExcerptChange={setExcerpt}
+                onBookTitleChange={setBookTitle}
+                onLoadSample={() => {
+                  const p = DEMO_PRESETS[0]
+                  setBookTitle(p.sampleTitle)
+                  setExcerpt(p.sampleExcerpt)
+                  setQuiz(null)
+                  setQuizError(null)
+                }}
+                onGenerateQuiz={() => void handleGenerateQuiz()}
+                quizLoading={quizLoading}
+              />
+            </div>
           </div>
-        )}
 
-        {prescription && (
-          <PrescriptionCard
-            key={`${prescription.language}-${prescription.diagnosis_summary.slice(0, 24)}`}
-            data={prescription}
-          />
-        )}
+          {/* Right column: Live Results Stage */}
+          <div id="step-3" className="scroll-mt-24 space-y-6 lg:sticky lg:top-20 lg:col-span-7">
+            {rxError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {rxError}
+              </div>
+            )}
 
-        <div id="step-2" className="scroll-mt-4">
-          <PageUploader
-            language={profile.language}
-            excerpt={excerpt}
-            bookTitle={bookTitle}
-            onExcerptChange={setExcerpt}
-            onBookTitleChange={setBookTitle}
-            onLoadSample={() => {
-              const p = DEMO_PRESETS[0]
-              setBookTitle(p.sampleTitle)
-              setExcerpt(p.sampleExcerpt)
-              setQuiz(null)
-              setQuizError(null)
-            }}
-            onGenerateQuiz={() => void handleGenerateQuiz()}
-            quizLoading={quizLoading}
-          />
-        </div>
+            {quizError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {quizError}
+              </div>
+            )}
 
-        {quizError && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
-            {quizError}
+            {prescription && (
+              <PrescriptionCard
+                key={`${prescription.language}-${prescription.diagnosis_summary.slice(0, 24)}`}
+                data={prescription}
+              />
+            )}
+
+            {quiz && (
+              <RecallQuiz
+                key={`${profile.language}-${quiz.audio_recap_script.slice(0, 24)}`}
+                quiz={quiz}
+                language={profile.language}
+              />
+            )}
+
+            {!hasResults && (
+              <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8CFC0] bg-white/70 p-8 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFE9DC] text-[#C24E27]">
+                  <BookOpen className="h-7 w-7" />
+                </div>
+                <h2 className="font-editorial mt-4 text-2xl text-[#181715]">
+                  Your reading workspace
+                </h2>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-[#5C564D] sm:text-[15px]">
+                  Tap a quick demo preset or pick chips on the left to generate your personalized
+                  books, best platform match, audio brief, and recall quiz right here.
+                </p>
+              </div>
+            )}
           </div>
-        )}
-
-        <div id="step-3" className="scroll-mt-4">
-          {quiz && <RecallQuiz quiz={quiz} language={profile.language} />}
         </div>
       </main>
     </div>
