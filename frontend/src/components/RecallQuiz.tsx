@@ -1,8 +1,7 @@
-import { useState } from 'react'
-import { CheckCircle2, Languages, Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { CheckCircle2, Loader2 } from 'lucide-react'
 import {
   gradeQuizAnswer,
-  LANGUAGES,
   translateText,
   type LanguageCode,
   type QuizGenerateResponse,
@@ -12,14 +11,15 @@ import { AudioBriefPlayer } from './AudioBriefPlayer'
 
 interface RecallQuizProps {
   quiz: QuizGenerateResponse
-  language: LanguageCode
+  sourceLanguage: LanguageCode
+  selectedLanguage: LanguageCode
 }
 
-export function RecallQuiz({ quiz, language }: RecallQuizProps) {
-  const [targetLang, setTargetLang] = useState<LanguageCode>(language)
+export function RecallQuiz({ quiz, sourceLanguage, selectedLanguage }: RecallQuizProps) {
   const [translated, setTranslated] = useState<QuizGenerateResponse | null>(null)
   const [translating, setTranslating] = useState(false)
   const [translateError, setTranslateError] = useState<string | null>(null)
+  const [originLang] = useState<LanguageCode>(sourceLanguage)
 
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [grades, setGrades] = useState<Record<string, QuizGradeResponse>>({})
@@ -28,35 +28,47 @@ export function RecallQuiz({ quiz, language }: RecallQuizProps) {
 
   const activeQuiz = translated ?? quiz
 
-  const handleTranslateQuiz = async (lang: LanguageCode) => {
-    setTargetLang(lang)
-    setTranslateError(null)
-    if (lang === language) {
+  useEffect(() => {
+    let cancelled = false
+    if (selectedLanguage === originLang) {
       setTranslated(null)
+      setTranslateError(null)
       return
     }
     setTranslating(true)
-    try {
-      const [takeaways, recap, questions] = await Promise.all([
-        Promise.all(quiz.takeaways.map((t) => translateText(t, lang).then((r) => r.translated_text))),
-        translateText(quiz.audio_recap_script, lang).then((r) => r.translated_text),
-        Promise.all(
-          quiz.questions.map(async (q) => {
-            const [prompt, hint] = await Promise.all([
-              translateText(q.prompt, lang).then((r) => r.translated_text),
-              translateText(q.hint, lang).then((r) => r.translated_text),
-            ])
-            return { ...q, prompt, hint }
-          }),
-        ),
-      ])
-      setTranslated({ takeaways, audio_recap_script: recap, questions })
-    } catch (err) {
-      setTranslateError(err instanceof Error ? err.message : 'Translation failed')
-    } finally {
-      setTranslating(false)
+    setTranslateError(null)
+    Promise.all([
+      Promise.all(
+        quiz.takeaways.map((t) => translateText(t, selectedLanguage).then((r) => r.translated_text)),
+      ),
+      translateText(quiz.audio_recap_script, selectedLanguage).then((r) => r.translated_text),
+      Promise.all(
+        quiz.questions.map(async (q) => {
+          const [prompt, hint] = await Promise.all([
+            translateText(q.prompt, selectedLanguage).then((r) => r.translated_text),
+            translateText(q.hint, selectedLanguage).then((r) => r.translated_text),
+          ])
+          return { ...q, prompt, hint }
+        }),
+      ),
+    ])
+      .then(([takeaways, recap, questions]) => {
+        if (!cancelled) {
+          setTranslated({ takeaways, audio_recap_script: recap, questions })
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setTranslateError(err instanceof Error ? err.message : 'Translation failed')
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setTranslating(false)
+      })
+    return () => {
+      cancelled = true
     }
-  }
+  }, [selectedLanguage, originLang, quiz])
 
   const handleGrade = async (id: string, prompt: string, modelAnswer: string) => {
     const userAnswer = (answers[id] ?? '').trim()
@@ -75,34 +87,19 @@ export function RecallQuiz({ quiz, language }: RecallQuizProps) {
 
   return (
     <div className="animate-reveal space-y-5 rounded-2xl border border-[#E4DDD0] bg-white p-6 shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div>
+        <div className="flex items-center gap-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#2B5B4A]">
             Step 3 · Active Recall &amp; Commute Recap
           </p>
-          <h2 className="font-editorial text-xl text-[#181715]">Key Takeaways</h2>
-        </div>
-
-        <div className="flex items-center gap-2 rounded-xl border border-[#E4DDD0] bg-[#FAF8F4] px-3 py-2">
-          {translating ? (
-            <Loader2 className="h-4 w-4 animate-spin text-[#C24E27]" />
-          ) : (
-            <Languages className="h-4 w-4 text-[#5C564D]" />
+          {translating && (
+            <span className="inline-flex items-center gap-1 text-xs text-[#C24E27]">
+              <Loader2 className="h-3 w-3 animate-spin" />
+              Translating…
+            </span>
           )}
-          <select
-            aria-label="Translate quiz with Mayura"
-            title="Switch takeaways, audio recap, and quiz questions to any Indian language"
-            value={targetLang}
-            onChange={(e) => void handleTranslateQuiz(e.target.value as LanguageCode)}
-            className="bg-transparent text-sm font-medium text-[#181715] focus:outline-none"
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </select>
         </div>
+        <h2 className="font-editorial text-xl text-[#181715]">Key Takeaways</h2>
       </div>
 
       {translateError && (
@@ -111,7 +108,10 @@ export function RecallQuiz({ quiz, language }: RecallQuizProps) {
 
       <ul className="space-y-2">
         {activeQuiz.takeaways.map((t, idx) => (
-          <li key={idx} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-[#181715]">
+          <li
+            key={idx}
+            className="flex items-start gap-2.5 text-[15px] leading-relaxed text-[#181715]"
+          >
             <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#2B5B4A]" />
             <span>{t}</span>
           </li>
@@ -120,8 +120,8 @@ export function RecallQuiz({ quiz, language }: RecallQuizProps) {
 
       <AudioBriefPlayer
         script={activeQuiz.audio_recap_script}
-        language={targetLang}
-        label="Chapter Audio Recap (Sarvam's latest TTS model)"
+        language={selectedLanguage}
+        label="Chapter Audio Recap"
       />
 
       {error && (
@@ -147,8 +147,7 @@ export function RecallQuiz({ quiz, language }: RecallQuizProps) {
                 placeholder="Explain it in your own words…"
                 className="mt-2.5 w-full rounded-lg border border-[#E4DDD0] bg-white p-3 text-sm focus:border-[#C24E27] focus:outline-none"
               />
-              <div className="mt-2.5 flex items-center justify-between gap-2">
-                <span className="text-xs text-[#5C564D]">Graded by Sarvam 105B</span>
+              <div className="mt-2.5 flex items-center justify-end">
                 <button
                   type="button"
                   onClick={() => void handleGrade(q.id, q.prompt, q.model_answer)}

@@ -42,8 +42,8 @@ export function AudioBriefPlayer({
           <Volume2 className="h-4 w-4 text-[#C85A32]" />
           <span className="text-sm font-medium text-[#1F1D1A]">{label}</span>
           {meta && (
-            <span className="rounded-full bg-[#EFE9DC] px-2 py-0.5 text-[11px] text-[#665F55]">
-              Sarvam&apos;s latest TTS model · {meta.speaker}
+            <span className="rounded-full bg-[#EFE9DC] px-2 py-0.5 text-[11px] text-[#5C564D]">
+              Voice: {meta.speaker}
             </span>
           )}
         </div>

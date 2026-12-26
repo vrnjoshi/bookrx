@@ -1,5 +1,5 @@
 import { Loader2, Sparkles } from 'lucide-react'
-import { LANGUAGES, type LanguageCode, type PrescriptionRequest } from '../api'
+import { type PrescriptionRequest } from '../api'
 
 interface PrescriptionFormProps {
   value: PrescriptionRequest
@@ -80,27 +80,11 @@ export function PrescriptionForm({ value, onChange, onSubmit, loading }: Prescri
       }}
       className="rounded-2xl border border-[#E6DFD1] bg-white p-6 shadow-xs"
     >
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#C85A32]">
-            Step 1 · Tap to pick (or type)
-          </p>
-          <h2 className="font-editorial text-xl text-[#1F1D1A]">Get your Reading Prescription</h2>
-        </div>
-        <select
-          data-tour="language"
-          aria-label="Output language"
-          title="Pick the language for your reading prescription and audio brief"
-          value={value.language}
-          onChange={(e) => update('language', e.target.value as LanguageCode)}
-          className="rounded-lg border border-[#E6DFD1] bg-[#FBF9F4] px-3 py-1.5 text-sm text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none"
-        >
-          {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code}>
-              {l.label}
-            </option>
-          ))}
-        </select>
+      <div className="mb-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#C24E27]">
+          Step 1 · Tap to pick (or type)
+        </p>
+        <h2 className="font-editorial text-xl text-[#181715]">Get your Reading Prescription</h2>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -182,9 +166,7 @@ export function PrescriptionForm({ value, onChange, onSubmit, loading }: Prescri
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] text-[#665F55]">
-          Takes ~3 seconds · powered by Sarvam 105B
-        </span>
+        <span className="text-xs text-[#5C564D]">Takes ~3 seconds</span>
         <button
           data-tour="prescribe-btn"
           type="submit"

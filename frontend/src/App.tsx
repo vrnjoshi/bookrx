@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, BookMarked, BookOpen, CheckCircle2, HelpCircle, Sparkles } from 'lucide-react'
+import {
+  AlertCircle,
+  BookMarked,
+  BookOpen,
+  CheckCircle2,
+  HelpCircle,
+  Languages,
+  Sparkles,
+} from 'lucide-react'
 import {
   createPrescription,
   generateQuiz,
   getHealth,
+  LANGUAGES,
   type HealthResponse,
+  type LanguageCode,
   type PrescriptionRequest,
   type PrescriptionResponse,
   type QuizGenerateResponse,
@@ -69,6 +79,7 @@ export default function App() {
     }
   })
   const [profile, setProfile] = useState<PrescriptionRequest>(EMPTY_PROFILE)
+  const [activePresetId, setActivePresetId] = useState<string | null>(null)
   const [prescription, setPrescription] = useState<PrescriptionResponse | null>(null)
   const [rxLoading, setRxLoading] = useState(false)
   const [rxError, setRxError] = useState<string | null>(null)
@@ -86,6 +97,7 @@ export default function App() {
   }, [])
 
   const applyPreset = (preset: DemoPreset) => {
+    setActivePresetId(preset.id)
     setProfile(preset.profile)
     setBookTitle(preset.sampleTitle)
     setExcerpt(preset.sampleExcerpt)
@@ -93,6 +105,15 @@ export default function App() {
     setQuiz(null)
     setRxError(null)
     setQuizError(null)
+  }
+
+  const handleProfileChange = (next: PrescriptionRequest) => {
+    setActivePresetId(null)
+    setProfile(next)
+  }
+
+  const handleGlobalLanguage = (lang: LanguageCode) => {
+    setProfile((prev) => ({ ...prev, language: lang }))
   }
 
   const handlePrescribe = async () => {
@@ -166,6 +187,25 @@ export default function App() {
                 <span>{health.models.chat} · Sarvam&apos;s latest TTS model</span>
               </div>
             )}
+
+            <div className="flex items-center gap-1.5 rounded-full border border-[#E4DDD0] bg-white px-3 py-1.5">
+              <Languages className="h-3.5 w-3.5 text-[#C24E27]" />
+              <select
+                data-tour="language"
+                aria-label="App language"
+                title="One language picker for your prescription, takeaways, quiz, and audio"
+                value={profile.language}
+                onChange={(e) => handleGlobalLanguage(e.target.value as LanguageCode)}
+                className="bg-transparent text-xs font-semibold text-[#181715] focus:outline-none sm:text-[13px]"
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               type="button"
               onClick={() => setTourOpen(true)}
@@ -173,7 +213,7 @@ export default function App() {
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E4DDD0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#181715] transition hover:border-[#C24E27] sm:text-[13px]"
             >
               <HelpCircle className="h-4 w-4 text-[#C24E27]" />
-              <span>Start tour</span>
+              <span className="hidden sm:inline">Start tour</span>
             </button>
           </div>
         </div>
@@ -200,16 +240,24 @@ export default function App() {
               <Sparkles className="h-4 w-4 text-[#C24E27]" />
               <span>Try demo:</span>
             </div>
-            {DEMO_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => applyPreset(preset)}
-                className="min-h-[36px] rounded-lg border border-[#E4DDD0] bg-[#FAF8F4] px-3 py-1.5 text-xs font-semibold text-[#181715] transition hover:border-[#C24E27] hover:bg-[#C24E27]/5 sm:text-sm"
-              >
-                {preset.label}
-              </button>
-            ))}
+            {DEMO_PRESETS.map((preset) => {
+              const isActive = activePresetId === preset.id
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => applyPreset(preset)}
+                  className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                    isActive
+                      ? 'border-[#C24E27] bg-[#C24E27] text-white shadow-xs'
+                      : 'border-[#E4DDD0] bg-[#FAF8F4] text-[#181715] hover:border-[#C24E27] hover:bg-[#C24E27]/5'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              )
+            })}
           </section>
 
           <nav aria-label="Progress" className="grid grid-cols-3 gap-2">
@@ -252,7 +300,7 @@ export default function App() {
             <div id="step-1" className="scroll-mt-24">
               <PrescriptionForm
                 value={profile}
-                onChange={setProfile}
+                onChange={handleProfileChange}
                 onSubmit={() => void handlePrescribe()}
                 loading={rxLoading}
               />
@@ -296,14 +344,16 @@ export default function App() {
               <PrescriptionCard
                 key={`${prescription.language}-${prescription.diagnosis_summary.slice(0, 24)}`}
                 data={prescription}
+                selectedLanguage={profile.language}
               />
             )}
 
             {quiz && (
               <RecallQuiz
-                key={`${profile.language}-${quiz.audio_recap_script.slice(0, 24)}`}
+                key={quiz.audio_recap_script.slice(0, 24)}
                 quiz={quiz}
-                language={profile.language}
+                sourceLanguage={profile.language}
+                selectedLanguage={profile.language}
               />
             )}
 
