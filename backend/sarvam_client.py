@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+from collections import OrderedDict
 from typing import Any
 
 import httpx
@@ -11,6 +13,28 @@ import httpx
 from config import settings
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+_CACHE_MAX_SIZE = 128
+_translate_cache: OrderedDict[str, dict[str, Any]] = OrderedDict()
+_tts_cache: OrderedDict[str, dict[str, Any]] = OrderedDict()
+
+
+def _cache_key(*parts: object) -> str:
+    joined = "\x1f".join(str(p) for p in parts)
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+def _cache_get(store: OrderedDict[str, dict[str, Any]], key: str) -> dict[str, Any] | None:
+    if key in store:
+        store.move_to_end(key)
+        return store[key]
+    return None
+
+
+def _cache_set(store: OrderedDict[str, dict[str, Any]], key: str, value: dict[str, Any]) -> None:
+    store[key] = value
+    store.move_to_end(key)
+    while len(store) > _CACHE_MAX_SIZE:
+        store.popitem(last=False)
 
 
 class SarvamAPIError(Exception):
@@ -197,7 +221,12 @@ async def translate_text(
     source_language_code: str = "auto",
     mode: str = "modern-colloquial",
 ) -> dict[str, Any]:
-    """Call POST /translate using mayura:v1."""
+    """Call POST /translate using mayura:v1 (with bounded LRU caching)."""
+    key = _cache_key("tr", settings.sarvam_translate_model, source_language_code, target_language_code, mode, text)
+    cached = _cache_get(_translate_cache, key)
+    if cached is not None:
+        return cached
+
     url = f"{settings.sarvam_base_url}/translate"
     payload = {
         "input": text,
@@ -218,7 +247,9 @@ async def translate_text(
 
     if resp.status_code >= 400:
         raise SarvamAPIError(resp.status_code, _extract_error_message(resp))
-    return resp.json()
+    result = resp.json()
+    _cache_set(_translate_cache, key, result)
+    return result
 
 
 async def text_to_speech(
@@ -228,9 +259,14 @@ async def text_to_speech(
     pace: float = 1.0,
     speaker: str | None = None,
 ) -> dict[str, Any]:
-    """Call POST /text-to-speech using Bulbul v4 (configurable via SARVAM_TTS_MODEL)."""
-    url = f"{settings.sarvam_base_url}/text-to-speech"
+    """Call POST /text-to-speech using Sarvam's latest TTS model (with bounded LRU caching)."""
     chosen_speaker = (speaker or settings.sarvam_tts_speaker).strip()
+    key = _cache_key("tts", settings.sarvam_tts_model, chosen_speaker, target_language_code, f"{pace:.2f}", text)
+    cached = _cache_get(_tts_cache, key)
+    if cached is not None:
+        return cached
+
+    url = f"{settings.sarvam_base_url}/text-to-speech"
     payload = {
         "text": text,
         "target_language_code": target_language_code,
@@ -255,8 +291,10 @@ async def text_to_speech(
     audios = data.get("audios") or []
     if not audios:
         raise SarvamAPIError(502, "Sarvam TTS API returned no audio data.")
-    return {
+    result = {
         "audio_base64": audios[0],
         "model": settings.sarvam_tts_model,
         "speaker": chosen_speaker,
     }
+    _cache_set(_tts_cache, key, result)
+    return result

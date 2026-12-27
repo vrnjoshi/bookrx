@@ -44,28 +44,28 @@ const TOUR_STEPS: TourStep[] = [
     body: 'New here? Tap Metro Commuter or Night Doomscroller to auto-fill a reader profile and sample book excerpt.',
   },
   {
-    target: 'language',
-    badge: 'Step 2 of 5',
-    title: 'Pick your language',
-    body: 'Choose English (India) or any of 10 Indic languages. Your prescription and audio recap follow this language.',
-  },
-  {
     target: 'prescribe-btn',
-    badge: 'Step 3 of 5',
+    badge: 'Step 2 of 5',
     title: 'Build your Reading Plan',
     body: 'Sarvam 105B recommends 2 books, picks the single best platform (Libby, Audible, Kindle…), and creates a spoken brief.',
   },
   {
     target: 'upload-btn',
-    badge: 'Step 4 of 5',
+    badge: 'Step 3 of 5',
     title: 'Drop a PDF or book photo',
     body: 'Upload a PDF or photo of a physical page—even with margin notes—and Sarvam Vision extracts the text automatically.',
   },
   {
     target: 'extract-btn',
-    badge: 'Step 5 of 5',
+    badge: 'Step 4 of 5',
     title: 'Turn reading into memory',
     body: "Creates 3 crisp takeaways, an audio recap powered by Sarvam's latest TTS model, and a 2-minute recall quiz.",
+  },
+  {
+    target: 'language',
+    badge: 'Step 5 of 5',
+    title: 'Switch output language anytime',
+    body: 'Controls the language of generated prescriptions, takeaways, quizzes, and audio across English and 10 Indian languages (UI labels stay in English).',
   },
 ]
 
@@ -188,12 +188,15 @@ export default function App() {
               </div>
             )}
 
-            <div className="flex items-center gap-1.5 rounded-full border border-[#E4DDD0] bg-white px-3 py-1.5">
+            <div
+              title="Sets the language of AI-generated prescriptions, takeaways, quizzes, and audio (UI labels stay in English)"
+              className="flex items-center gap-1.5 rounded-full border border-[#E4DDD0] bg-white px-3 py-1.5"
+            >
               <Languages className="h-3.5 w-3.5 text-[#C24E27]" />
+              <span className="hidden text-xs text-[#5C564D] lg:inline">Output:</span>
               <select
                 data-tour="language"
-                aria-label="App language"
-                title="One language picker for your prescription, takeaways, quiz, and audio"
+                aria-label="Output language for results and audio"
                 value={profile.language}
                 onChange={(e) => handleGlobalLanguage(e.target.value as LanguageCode)}
                 className="bg-transparent text-xs font-semibold text-[#181715] focus:outline-none sm:text-[13px]"

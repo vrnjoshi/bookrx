@@ -83,8 +83,10 @@ export interface HealthResponse {
   models: { chat: string; tts: string; translate: string }
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, init)
+  const res = await fetch(`${API_BASE}${path}`, init)
   if (!res.ok) {
     let detail = `Request failed (${res.status})`
     try {
@@ -149,27 +151,55 @@ export const gradeQuizAnswer = (question: string, model_answer: string, user_ans
     body: JSON.stringify({ question, model_answer, user_answer }),
   })
 
-export const translateText = (text: string, target_language_code: LanguageCode) =>
-  apiFetch<{ translated_text: string; source_language_code: string; target_language_code: LanguageCode }>(
-    '/api/translate',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        text,
-        source_language_code: 'auto',
-        target_language_code,
-        mode: 'modern-colloquial',
-      }),
-    },
-  )
+const translateCache = new Map<
+  string,
+  { translated_text: string; source_language_code: string; target_language_code: LanguageCode }
+>()
+const ttsCache = new Map<
+  string,
+  { audio_base64: string; model: string; speaker: string; language_code: LanguageCode }
+>()
 
-export const synthesizeTTS = (text: string, target_language_code: LanguageCode, pace = 1.0) =>
-  apiFetch<{ audio_base64: string; model: string; speaker: string; language_code: LanguageCode }>(
-    '/api/tts',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, target_language_code, pace }),
-    },
-  )
+export const translateText = async (text: string, target_language_code: LanguageCode) => {
+  const key = `${target_language_code}::${text}`
+  const hit = translateCache.get(key)
+  if (hit) return hit
+  const res = await apiFetch<{
+    translated_text: string
+    source_language_code: string
+    target_language_code: LanguageCode
+  }>('/api/translate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      text,
+      source_language_code: 'auto',
+      target_language_code,
+      mode: 'modern-colloquial',
+    }),
+  })
+  translateCache.set(key, res)
+  return res
+}
+
+export const synthesizeTTS = async (
+  text: string,
+  target_language_code: LanguageCode,
+  pace = 1.0,
+) => {
+  const key = `${target_language_code}::${pace.toFixed(2)}::${text}`
+  const hit = ttsCache.get(key)
+  if (hit) return hit
+  const res = await apiFetch<{
+    audio_base64: string
+    model: string
+    speaker: string
+    language_code: LanguageCode
+  }>('/api/tts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, target_language_code, pace }),
+  })
+  ttsCache.set(key, res)
+  return res
+}
