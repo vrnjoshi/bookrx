@@ -13,29 +13,58 @@ interface PrescriptionCardProps {
 }
 
 export function PrescriptionCard({ data, selectedLanguage }: PrescriptionCardProps) {
-  const [translatedSummary, setTranslatedSummary] = useState<string | null>(null)
-  const [translatedScript, setTranslatedScript] = useState<string | null>(null)
+  const [translated, setTranslated] = useState<PrescriptionResponse | null>(null)
   const [translating, setTranslating] = useState(false)
   const [translateError, setTranslateError] = useState<string | null>(null)
+
+  const active = translated ?? data
 
   useEffect(() => {
     let cancelled = false
     if (selectedLanguage === data.language) {
-      setTranslatedSummary(null)
-      setTranslatedScript(null)
+      setTranslated(null)
       setTranslateError(null)
       return
     }
     setTranslating(true)
     setTranslateError(null)
+
+    const tr = (text: string) => translateText(text, selectedLanguage).then((r) => r.translated_text)
+
     Promise.all([
-      translateText(data.diagnosis_summary, selectedLanguage),
-      translateText(data.audio_brief_script, selectedLanguage),
+      tr(data.diagnosis_summary),
+      tr(data.audio_brief_script),
+      Promise.all(
+        data.books.map(async (b) => {
+          const [why_it_fits, dosage, habit_trigger] = await Promise.all([
+            tr(b.why_it_fits),
+            tr(b.dosage),
+            tr(b.habit_trigger),
+          ])
+          return { ...b, why_it_fits, dosage, habit_trigger }
+        }),
+      ),
+      Promise.all([
+        tr(data.best_platform.rationale),
+        tr(data.best_platform.trade_off),
+        tr(data.best_platform.retention_cue),
+      ]),
     ])
-      .then(([sRes, aRes]) => {
+      .then(([diagnosis_summary, audio_brief_script, books, [rationale, trade_off, retention_cue]]) => {
         if (!cancelled) {
-          setTranslatedSummary(sRes.translated_text)
-          setTranslatedScript(aRes.translated_text)
+          setTranslated({
+            ...data,
+            language: selectedLanguage,
+            diagnosis_summary,
+            audio_brief_script,
+            books,
+            best_platform: {
+              ...data.best_platform,
+              rationale,
+              trade_off,
+              retention_cue,
+            },
+          })
         }
       })
       .catch((err) => {
@@ -49,7 +78,7 @@ export function PrescriptionCard({ data, selectedLanguage }: PrescriptionCardPro
     return () => {
       cancelled = true
     }
-  }, [selectedLanguage, data.language, data.diagnosis_summary, data.audio_brief_script])
+  }, [selectedLanguage, data])
 
   return (
     <div className="animate-reveal space-y-5 rounded-2xl border border-[#E4DDD0] bg-white p-6 shadow-xs">
@@ -67,7 +96,7 @@ export function PrescriptionCard({ data, selectedLanguage }: PrescriptionCardPro
             )}
           </div>
           <p className="mt-1.5 text-[15px] leading-relaxed text-[#181715]">
-            {translatedSummary ?? data.diagnosis_summary}
+            {active.diagnosis_summary}
           </p>
         </div>
       </div>
@@ -77,7 +106,7 @@ export function PrescriptionCard({ data, selectedLanguage }: PrescriptionCardPro
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {data.books.map((book) => (
+        {active.books.map((book) => (
           <div key={book.title} className="rounded-xl border border-[#E4DDD0] bg-[#FAF8F4] p-4">
             <div className="flex items-start gap-2.5">
               <BookOpen className="mt-1 h-4 w-4 shrink-0 text-[#C24E27]" />
@@ -110,28 +139,28 @@ export function PrescriptionCard({ data, selectedLanguage }: PrescriptionCardPro
         </div>
         <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
           <h3 className="font-editorial text-xl font-semibold text-[#181715]">
-            {data.best_platform.platform_name}
+            {active.best_platform.platform_name}
           </h3>
           <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[#2B5B4A]">
-            {data.best_platform.format}
+            {active.best_platform.format}
           </span>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-[#181715]">
-          {data.best_platform.rationale}
+          {active.best_platform.rationale}
         </p>
         <div className="mt-3 grid gap-2 text-sm text-[#5C564D] sm:grid-cols-2">
           <p>
-            <strong className="text-[#181715]">Trade-off:</strong> {data.best_platform.trade_off}
+            <strong className="text-[#181715]">Trade-off:</strong> {active.best_platform.trade_off}
           </p>
           <p>
             <strong className="text-[#181715]">Retention cue:</strong>{' '}
-            {data.best_platform.retention_cue}
+            {active.best_platform.retention_cue}
           </p>
         </div>
       </div>
 
       <AudioBriefPlayer
-        script={translatedScript ?? data.audio_brief_script}
+        script={active.audio_brief_script}
         language={selectedLanguage}
         label="Prescription Audio Brief"
       />

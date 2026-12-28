@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
   AlertCircle,
-  BookMarked,
   BookOpen,
   CheckCircle2,
   HelpCircle,
@@ -20,11 +19,47 @@ import {
   type QuizGenerateResponse,
 } from './api'
 import { DEMO_PRESETS, type DemoPreset } from './demoPresets'
+import { GitaFooter } from './components/GitaFooter'
 import { PageUploader } from './components/PageUploader'
 import { PrescriptionCard } from './components/PrescriptionCard'
 import { PrescriptionForm } from './components/PrescriptionForm'
 import { ProductTour, type TourStep } from './components/ProductTour'
 import { RecallQuiz } from './components/RecallQuiz'
+
+const LOCAL_APP_NAMES: Record<LanguageCode, string> = {
+  'en-IN': 'BookRx',
+  'hi-IN': 'पुस्तकRx',
+  'mr-IN': 'पुस्तकRx',
+  'bn-IN': 'বইRx',
+  'ta-IN': 'புத்தகம்Rx',
+  'te-IN': 'పుస్తకంRx',
+  'gu-IN': 'પુસ્તકRx',
+  'kn-IN': 'ಪುಸ್ತಕRx',
+  'ml-IN': 'പുസ്തകംRx',
+  'pa-IN': 'ਪੁਸਤਕRx',
+  'od-IN': 'ପୁସ୍ତକRx',
+}
+
+function BrandMark() {
+  return (
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#C24E27] to-[#9A3818] text-[#FAF3E6] shadow-xs ring-1 ring-[#E8B86D]/40">
+      <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none" aria-hidden="true">
+        {/* Subtle lotus petal rising behind an open book */}
+        <path
+          d="M16 4.5C13.8 7.6 13.8 10.6 16 12.6C18.2 10.6 18.2 7.6 16 4.5Z"
+          fill="#F4C97A"
+        />
+        <path
+          d="M16 13.5C12.2 11.4 8.2 11.6 5.5 13.1V24.2C8.2 22.8 12.2 22.7 16 24.8C19.8 22.7 23.8 22.8 26.5 24.2V13.1C23.8 11.6 19.8 11.4 16 13.5Z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <path d="M16 13.5V24.8" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    </div>
+  )
+}
 
 const EMPTY_PROFILE: PrescriptionRequest = {
   blocker: '',
@@ -160,12 +195,10 @@ export default function App() {
       <header className="sticky top-0 z-30 border-b border-[#E4DDD0] bg-[#FAF8F4]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C24E27] text-white shadow-xs">
-              <BookMarked className="h-5 w-5" />
-            </div>
+            <BrandMark />
             <div>
               <h1 className="font-editorial text-xl font-semibold leading-tight text-[#181715] sm:text-2xl">
-                BookRx
+                {LOCAL_APP_NAMES[profile.language]}
               </h1>
               <p className="text-xs text-[#5C564D] sm:text-[13px]">
                 Read more &amp; remember what sticks
@@ -377,6 +410,8 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      <GitaFooter />
     </div>
   )
 }
