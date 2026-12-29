@@ -2,6 +2,9 @@
 
 **Read more books and remember what sticks** — built for the Sarvam Year-End Hackathon (`Resolution 01 · Read More Books` + `Beta Testers`).
 
+- **Live App:** https://bookrx-two.vercel.app *(backend hosted on Render Free tier — first click after idle may take ~30–50s to wake up)*
+- **API Health:** https://bookrx-api.onrender.com/api/health
+
 BookRx turns a reader's daily friction into a complete **read → listen → remember** workflow across **English + 10 Indian languages**, chaining **4 Sarvam AI capabilities** behind a fast, secure FastAPI backend and a responsive React (Vite + TypeScript + Tailwind v4) frontend.
 
 ## Architecture
@@ -26,7 +29,8 @@ flowchart LR
 - **Tap-First Reading Prescription:** Pick quick chips (or type your own) → get 2 matched books, a habit cue, and the **single best platform** (e.g., Libby, Audible, Kindle) with an honest trade-off.
 - **Document AI Ingestion:** Drag-and-drop PDF or book-page photo upload (supports printed text + handwritten margin notes) — tested live on multi-page PDFs with safe trimming for quiz generation.
 - **Active Recall & Commute Audio:** 3 key takeaways, a 2-minute Feynman teach-back quiz graded by `sarvam-105b`, and natural spoken audio briefs/recaps powered by **Sarvam's latest TTS model**.
-- **Global Output Language Switcher:** One clean picker in the top header automatically translates existing prescriptions, takeaways, and quizzes via `mayura:v1` and syncs the TTS player across **English + 10 Indian languages** (`hi`, `bn`, `ta`, `te`, `gu`, `kn`, `ml`, `mr`, `pa`, `od`).
+- **Indian Heritage UX:** Custom lotus-book SVG mark, dynamic native-script app name across all 11 languages (`पुस्तकRx`, `বইRx`, `புத்தகம்Rx`, `పుస్తకంRx`, etc.), and a rotating original-Sanskrit Bhagavad Gita footer verse.
+- **Global Output Language Switcher:** One clean picker in the top header automatically translates **every** field of existing prescriptions, takeaways, and quizzes via `mayura:v1` and syncs the TTS player across **English + 10 Indian languages** (`hi`, `bn`, `ta`, `te`, `gu`, `kn`, `ml`, `mr`, `pa`, `od`).
 - **API Efficiency:** Bounded LRU caching on the backend + in-memory caching on the frontend prevent duplicate `translate` and `TTS` requests when toggling languages or replaying audio.
 
 ## Quick Start
