@@ -81,24 +81,32 @@ export function PrescriptionCard({ data, selectedLanguage }: PrescriptionCardPro
   }, [selectedLanguage, data])
 
   return (
-    <div className="animate-reveal space-y-5 rounded-2xl border border-[#E4DDD0] bg-white p-6 shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="animate-reveal space-y-5 rounded-2xl border border-[#DEC0B7]/80 bg-white p-6 shadow-xs">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F0E6E0] pb-4">
         <div className="max-w-2xl">
           <div className="flex items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#2B5B4A]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#B84A24]">
               Your Reading Prescription
             </p>
             {translating && (
-              <span className="inline-flex items-center gap-1 text-xs text-[#C24E27]">
+              <span className="inline-flex items-center gap-1 text-xs text-[#B84A24]">
                 <Loader2 className="h-3 w-3 animate-spin" />
                 Translating…
               </span>
             )}
           </div>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-[#181715]">
+          <h2 className="font-editorial mt-1 text-2xl font-semibold text-[#1F1B17]">
+            Your {active.books.length} Matched Books
+          </h2>
+          <p className="mt-1 text-[15px] leading-relaxed text-[#57423B]">
             {active.diagnosis_summary}
           </p>
         </div>
+
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#B9EAD3]/60 px-3 py-1 text-xs font-semibold text-[#2B5B4A]">
+          <Compass className="h-3.5 w-3.5" />
+          Best fit: {active.best_platform.platform_name} · {active.best_platform.format}
+        </span>
       </div>
 
       {translateError && (
@@ -106,23 +114,35 @@ export function PrescriptionCard({ data, selectedLanguage }: PrescriptionCardPro
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {active.books.map((book) => (
-          <div key={book.title} className="rounded-xl border border-[#E4DDD0] bg-[#FAF8F4] p-4">
-            <div className="flex items-start gap-2.5">
-              <BookOpen className="mt-1 h-4 w-4 shrink-0 text-[#C24E27]" />
-              <div>
-                <h3 className="font-editorial text-lg font-semibold leading-snug text-[#181715]">
-                  {book.title}
-                </h3>
-                <p className="text-sm text-[#5C564D]">by {book.author}</p>
+        {active.books.map((book, idx) => (
+          <div
+            key={book.title}
+            className="flex h-full flex-col justify-between rounded-xl border border-[#DEC0B7]/70 bg-[#FCF2EB] p-4"
+          >
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    idx === 0
+                      ? 'bg-[#FCDCD2] text-[#97330D]'
+                      : 'bg-[#F0E6E0] text-[#57423B]'
+                  }`}
+                >
+                  {idx === 0 ? 'Top Match' : 'Alternate'}
+                </span>
+                <BookOpen className="h-4 w-4 text-[#B84A24]" />
               </div>
+              <h3 className="font-editorial text-xl font-semibold leading-snug text-[#1F1B17]">
+                {book.title}
+              </h3>
+              <p className="text-sm text-[#57423B]">by {book.author}</p>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#1F1B17]">{book.why_it_fits}</p>
             </div>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#3A352F]">{book.why_it_fits}</p>
-            <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-lg border border-[#E4DDD0] bg-white px-2.5 py-1 font-medium text-[#181715]">
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-[#DEC0B7]/50 pt-3 text-xs">
+              <span className="rounded-lg border border-[#DEC0B7]/70 bg-white px-2.5 py-1 font-medium text-[#1F1B17]">
                 Dosage: {book.dosage}
               </span>
-              <span className="rounded-lg border border-[#E4DDD0] bg-white px-2.5 py-1 text-[#5C564D]">
+              <span className="rounded-lg border border-[#DEC0B7]/70 bg-white px-2.5 py-1 text-[#57423B]">
                 Cue: {book.habit_trigger}
               </span>
             </div>

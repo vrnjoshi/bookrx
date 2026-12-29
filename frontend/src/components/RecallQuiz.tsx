@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import {
   gradeQuizAnswer,
   translateText,
@@ -106,17 +106,19 @@ export function RecallQuiz({ quiz, sourceLanguage, selectedLanguage }: RecallQui
         <p className="rounded-lg bg-red-50 px-3.5 py-2 text-sm text-red-700">{translateError}</p>
       )}
 
-      <ul className="space-y-2">
+      <ol className="space-y-2.5">
         {activeQuiz.takeaways.map((t, idx) => (
           <li
             key={idx}
-            className="flex items-start gap-2.5 text-[15px] leading-relaxed text-[#181715]"
+            className="flex items-start gap-3 rounded-xl border border-[#DEC0B7]/70 bg-[#FCF2EB] p-3.5 text-[15px] leading-relaxed text-[#1F1B17]"
           >
-            <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#2B5B4A]" />
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#396755] font-mono text-xs font-semibold text-white">
+              {idx + 1}
+            </span>
             <span>{t}</span>
           </li>
         ))}
-      </ul>
+      </ol>
 
       <AudioBriefPlayer
         script={activeQuiz.audio_recap_script}
