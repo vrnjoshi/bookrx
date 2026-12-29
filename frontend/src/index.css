@@ -12,15 +12,15 @@
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Commissioner", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.55;
-  color: #181715;
-  background-color: #F5F3EE;
+  color: #1F1B17;
+  background-color: #FFF8F5;
 }
 
 .font-editorial {
-  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-family: "Crimson Pro", Georgia, "Iowan Old Style", "Times New Roman", serif;
 }
 
 /* Smooth Material 3 Emphasized motion for card reveals & feedback */

@@ -3,9 +3,11 @@ import {
   AlertCircle,
   BookOpen,
   CheckCircle2,
+  FileQuestion,
   HelpCircle,
   Languages,
   Sparkles,
+  Volume2,
 } from 'lucide-react'
 import {
   createPrescription,
@@ -394,17 +396,45 @@ export default function App() {
             )}
 
             {!hasResults && (
-              <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8CFC0] bg-white/70 p-8 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFE9DC] text-[#C24E27]">
-                  <BookOpen className="h-7 w-7" />
+              <div className="rounded-2xl border border-[#DEC0B7]/80 bg-white p-8 shadow-xs">
+                <div className="flex flex-col items-center py-6 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FCDCD2]/70 text-[#B84A24]">
+                    <BookOpen className="h-7 w-7" />
+                  </div>
+                  <h2 className="font-editorial mt-4 text-3xl font-semibold text-[#1F1B17]">
+                    Your reading workspace
+                  </h2>
+                  <p className="mt-2 max-w-md text-[15px] leading-relaxed text-[#57423B]">
+                    Tap a quick demo preset or pick chips on the left to generate your personalized
+                    books, best platform match, audio brief, and recall quiz right here.
+                  </p>
                 </div>
-                <h2 className="font-editorial mt-4 text-2xl text-[#181715]">
-                  Your reading workspace
-                </h2>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-[#5C564D] sm:text-[15px]">
-                  Tap a quick demo preset or pick chips on the left to generate your personalized
-                  books, best platform match, audio brief, and recall quiz right here.
-                </p>
+
+                <div className="mt-6 grid gap-3 border-t border-[#F0E6E0] pt-6 sm:grid-cols-3">
+                  <div className="rounded-xl border border-[#DEC0B7]/70 bg-[#FCF2EB] p-4">
+                    <BookOpen className="h-5 w-5 text-[#B84A24]" />
+                    <h3 className="mt-2 text-sm font-semibold text-[#1F1B17]">2 Matched Books</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#57423B]">
+                      Tailored to your blocker, daily pocket, and budget.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#DEC0B7]/70 bg-[#FCF2EB] p-4">
+                    <Volume2 className="h-5 w-5 text-[#B84A24]" />
+                    <h3 className="mt-2 text-sm font-semibold text-[#1F1B17]">Audio Brief</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#57423B]">
+                      Spoken summary in your selected output language.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#DEC0B7]/70 bg-[#FCF2EB] p-4">
+                    <FileQuestion className="h-5 w-5 text-[#396755]" />
+                    <h3 className="mt-2 text-sm font-semibold text-[#1F1B17]">
+                      3 Takeaways &amp; Quiz
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#57423B]">
+                      Active recall from any printed or handwritten page.
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
           </div>
