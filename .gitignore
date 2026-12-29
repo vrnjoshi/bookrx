@@ -29,3 +29,7 @@ frontend/dist/
 *.wav
 *.mp3
 *.zip
+
+#Demo
+demo-video/
+.github/skills/
